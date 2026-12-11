@@ -1,6 +1,6 @@
 # KFA Dump
 
-Alat baris perintah untuk mengunduh data **Kamus Farmasi dan Alat Kesehatan (KFA)** dari API SATUSEHAT ke file Excel untuk pemetaan data di sistem fasyankes.
+Skrip Python untuk mengunduh data **Kamus Farmasi dan Alat Kesehatan (KFA)** dari API SATUSEHAT ke file Excel untuk pemetaan data di sistem fasyankes.
 
 > Proyek komunitas, **tidak berafiliasi** dengan Kementerian Kesehatan RI atau SATUSEHAT.
 
@@ -241,7 +241,7 @@ Kredensial SATUSEHAT bersifat rahasia dan terikat pada satu Organization ID. Fil
 
 ## Disclaimer
 
-Data KFA dikelola oleh Kementerian Kesehatan RI, dan penggunaannya tunduk pada ketentuan SATUSEHAT Platform. Alat ini disediakan apa adanya; periksa hasilnya sebelum dipakai untuk keperluan klinis atau transaksi.
+Data KFA dikelola oleh Kementerian Kesehatan RI, dan penggunaannya tunduk pada ketentuan SATUSEHAT Platform. Skrip ini disediakan apa adanya; periksa hasilnya sebelum dipakai untuk keperluan klinis atau transaksi.
 
 ## Lisensi
 
