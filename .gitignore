@@ -2,9 +2,8 @@
 .env*
 !.env.example
 
-# Hasil dump dan cache (laporan .md tetap dilacak)
-output/*
-!output/*.md
+# Hasil dump, cache, dan laporan
+output/
 
 # Arsip asli; isinya sudah ada di reference/
 *.zip
@@ -18,3 +17,4 @@ __pycache__/
 
 # File acuan format; data tidak ikut didistribusikan
 reference/
+refferences/

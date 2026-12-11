@@ -1,6 +1,6 @@
 # KFA Dump
 
-Alat baris perintah untuk mengunduh data **Kamus Farmasi dan Alat Kesehatan (KFA)** dari API SATUSEHAT ke file Excel yang siap dipakai untuk pemetaan data di sistem fasyankes.
+Alat baris perintah untuk mengunduh data **Kamus Farmasi dan Alat Kesehatan (KFA)** dari API SATUSEHAT ke file Excel untuk pemetaan data di sistem fasyankes.
 
 > Proyek komunitas, **tidak berafiliasi** dengan Kementerian Kesehatan RI atau SATUSEHAT.
 
@@ -9,9 +9,17 @@ Alat baris perintah untuk mengunduh data **Kamus Farmasi dan Alat Kesehatan (KFA
 | Alat kesehatan | satu template alkes (kode `32…`) | 21.423 baris |
 | Farmasi | satu kemasan obat (kode `94…`) | 29.918 baris |
 
+Kode KFA farmasi punya empat tingkat, dikenali dari dua angka pertamanya:
+
+| Awalan | Singkatan di kolom | Arti |
+|---|---|---|
+| `91` | BZA | zat aktif |
+| `92` | POV | produk virtual (zat, kekuatan, dan bentuk sediaan, tanpa merek) |
+| `93` | POA | produk aktual (merek atau produsen tertentu) |
+| `94` | POAK | kemasan dari produk aktual |
+
 ## Daftar isi
 
-- [Fitur](#fitur)
 - [Mulai cepat](#mulai-cepat)
 - [Cara pakai](#cara-pakai)
 - [Format hasil](#format-hasil)
@@ -23,21 +31,21 @@ Alat baris perintah untuk mengunduh data **Kamus Farmasi dan Alat Kesehatan (KFA
 - [Disclaimer](#disclaimer)
 - [Lisensi](#lisensi)
 
-## Fitur
-
-- Dump penuh atau sampel, dari sandbox maupun produksi
-- Satu baris per kemasan obat, lengkap dengan hierarki kode KFA (91, 92, 93, 94)
-- Bisa dilanjutkan kalau terputus
-- Token diperbarui otomatis, request yang gagal diulang
-- Hanya dua dependensi: `openpyxl` dan `certifi`
-
 ## Mulai cepat
 
 **Yang dibutuhkan:** Python 3 dan kredensial API SATUSEHAT (client ID dan client secret). Cara mendapatkannya ada di [dokumentasi KFA](https://satusehat.kemkes.go.id/platform/docs/id/master-data/kfa/rest-api-kfa/).
 
 Diuji dengan Python 3.14 di macOS. Linux dan Windows belum diuji langsung.
 
-Clone repositori ini, lalu masuk ke foldernya.
+Clone repositori ini, lalu masuk ke foldernya:
+
+```bash
+git clone https://github.com/irfans18/kfa-dump.git
+```
+
+```bash
+cd kfa-dump
+```
 
 ### macOS / Linux
 
@@ -118,7 +126,7 @@ Untuk produksi, salin `.env.example` menjadi `.env.prod` dan isi dengan kredensi
 
 Dump penuh makan waktu sekitar 20 menit, hampir semuanya untuk farmasi.
 
-Mode sampel biasanya hanya berisi alkes yang aktif, karena yang aktif diambil lebih dulu.
+Alkes aktif diambil lebih dulu, jadi sampel di bawah 19.849 baris hanya berisi alkes aktif (angka per 11 Des 2026).
 
 ## Format hasil
 
@@ -172,11 +180,11 @@ Produk tanpa kemasan tidak menjadi baris (4.404 produk pada 11 Des 2026).
 
 ## Perilaku saat gagal atau terputus
 
-- **Token** diperbarui otomatis saat kedaluwarsa.
-- **Retry** sampai 4 kali dengan jeda bertambah untuk error jaringan, HTTP 429, dan 5xx.
-- **Paralel:** detail farmasi diambil 4 request sekaligus (`WORKERS` di `kfa_dump.py`).
-- **Resume:** pada `--all`, detail farmasi disimpan di `output/<lingkungan>/.cache_farmasi_detail.jsonl`. Jalankan perintah yang sama untuk melanjutkan. Cache dihapus otomatis setelah selesai tanpa kegagalan. Alkes selalu diambil dari awal.
-- **Sisir ulang:** kalau daftar produk bergeser selagi diambil dan ada yang terlewat, daftar disisir lagi (maksimal 3 putaran). Bagian ini belum teruji lewat dump penuh.
+- Token diperbarui otomatis saat kedaluwarsa.
+- Request dicoba maksimal 4 kali dengan jeda bertambah untuk error jaringan, HTTP 429, dan 5xx.
+- Detail farmasi diambil 4 request sekaligus (`WORKERS` di `kfa_dump.py`).
+- Dump farmasi penuh bisa dilanjutkan kalau terputus. Pada `--all`, detail farmasi disimpan di `output/<lingkungan>/.cache_farmasi_detail.jsonl`. Jalankan perintah yang sama untuk melanjutkan. Cache dihapus otomatis setelah selesai tanpa kegagalan. Alkes selalu diambil dari awal.
+- Kalau daftar produk bergeser selagi diambil dan ada yang terlewat, daftar disisir lagi (maksimal 3 putaran). Bagian ini belum teruji lewat dump penuh.
 
 Cache lama berarti data lama, walaupun nama file memakai waktu baru. Hapus file cache kalau ingin mengambil ulang semuanya.
 
@@ -188,7 +196,7 @@ Data disalin apa adanya dari API. Yang perlu diperhatikan sebelum impor ke datab
 
 - Sekitar 47 **kode kemasan ganda** di farmasi, jadi kode `94…` tidak bisa dianggap unik.
 - Sekitar 36% baris farmasi **berharga 0**.
-- **Urutan zat aktif** tidak dijamin sama antar pengambilan. Urutkan dulu saat membandingkan.
+- **Urutan zat aktif** bisa berubah dari waktu ke waktu. Urutkan dulu saat membandingkan.
 - Sebagian baris tidak punya produsen, pendaftar, kategori, atau sub jenis.
 
 Perilaku API yang berbeda dari dokumentasi resminya:
@@ -229,11 +237,11 @@ Jangan sertakan kredensial atau hasil dump di issue maupun pull request.
 
 ## Keamanan
 
-Kredensial SATUSEHAT bersifat rahasia dan terikat pada satu Organization ID. File `.env` dan `.env.prod` sudah diabaikan lewat `.gitignore`. Kalau kredensial pernah terekspos, segera minta penggantian.
+Kredensial SATUSEHAT bersifat rahasia dan terikat pada satu Organization ID. File `.env` dan `.env.prod` sudah diabaikan lewat `.gitignore`. Kalau kredensial pernah terekspos, segera minta penggantian ke pengelola SATUSEHAT Platform.
 
 ## Disclaimer
 
-Data KFA dikelola oleh Kementerian Kesehatan RI, dan penggunaannya tunduk pada ketentuan SATUSEHAT Platform. Repositori ini hanya berisi kode, bukan data KFA. Alat ini disediakan apa adanya; periksa hasilnya sebelum dipakai untuk keperluan klinis atau transaksi.
+Data KFA dikelola oleh Kementerian Kesehatan RI, dan penggunaannya tunduk pada ketentuan SATUSEHAT Platform. Alat ini disediakan apa adanya; periksa hasilnya sebelum dipakai untuk keperluan klinis atau transaksi.
 
 ## Lisensi
 
